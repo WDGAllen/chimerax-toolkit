@@ -31,7 +31,8 @@ MAP_B_ID = '9'             # Second endpoint map
 
 FRAMES = 26                # Captures; map fractions are 0..25 inclusive
 ZONE_DISTANCE = 10.0       # Angstroms
-VOLUME_THRESHOLD = None    # Set a numeric contour level to hold it fixed
+CONSTANT_VOLUME = True     # Adjust contour levels to keep enclosed volume steady
+VOLUME_THRESHOLD = None    # Starting contour; None uses map A's current level
 IMAGE_WIDTH = 1440         # Portrait 2K: 1440 x 2560
 IMAGE_HEIGHT = 2560
 OUTPUT_DIR = os.path.expanduser('~/Desktop/chimerax_paired_morph_frames')
@@ -151,10 +152,23 @@ if len(coordset_ids) != FRAMES:
 # Build a live, non-playing volume morph with no slider. A zero play step and
 # one playback frame prevent automatic progression; interpolate(fraction)
 # below sets each map position explicitly for its paired model coordinate set.
+# Set map A's contour before creating the morph: in constant-volume mode this
+# is the reference contour used to calculate the thresholds at later frames.
+map_a_surfaces = list(map_a.surfaces)
+if not map_a_surfaces:
+    initial_level = map_a.minimum_surface_level
+    if initial_level is None:
+        initial_level = map_a.initial_surface_levels()[0][0]
+    map_a_surfaces = [map_a.add_surface(initial_level, display=True)]
+if VOLUME_THRESHOLD is not None:
+    for surface in map_a_surfaces:
+        surface.level = VOLUME_THRESHOLD
+
 interpolator = volume_morph(
     session, [map_a, map_b], frames=1,
     start=0.0, play_step=0.0,
-    slider=False, hide_original_maps=True, interpolate_colors=False)
+    slider=False, hide_original_maps=True, interpolate_colors=False,
+    constant_volume=CONSTANT_VOLUME)
 volume_morph_model = interpolator.result
 volume_morph_model.name = MAP_MORPH_NAME
 
@@ -190,7 +204,9 @@ try:
     for i, coordset_id in enumerate(coordset_ids):
         fraction = i / (FRAMES - 1)
         interpolator.interpolate(fraction)
-        if VOLUME_THRESHOLD is not None:
+        # A fixed threshold is meaningful when constant-volume adjustment is
+        # disabled. Otherwise let the interpolator calculate each frame's level.
+        if not CONSTANT_VOLUME and VOLUME_THRESHOLD is not None:
             run(session, 'volume #%s level %g' %
                 (volume_morph_model.id_string, VOLUME_THRESHOLD))
         model_morph.active_coordset_id = coordset_id
