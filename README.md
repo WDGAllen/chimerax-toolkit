@@ -10,7 +10,7 @@ Utilities for synchronized volume and structure morphs, Fourier map filtering, a
 - [Nucleotide occupancy and profiling](#nucleotide-occupancy-and-profiling)
   - [Nucleotide occupancy](#nucleotide-occupancy)
   - [Nucleotide density profiling and oriented-view replay](#nucleotide-density-profiling-and-oriented-view-replay)
-  - [Fourier low-pass filtering](#fourier-low-pass-filtering)
+- [Fourier low-pass filtering](#fourier-low-pass-filtering)
 - [PDB arrows](#pdb-arrows)
 
 ## Colour volume morph by model morph
@@ -55,7 +55,7 @@ runscript /path/to/nucleotide_density_profiling.py
 
 Its command text records camera and clipping-plane settings and includes a shell/Python snippet for restoring the oriented view in another ChimeraX session, provided models use the same coordinates. An existing oriented view can be selected for reuse across datasets.
 
-### Fourier low-pass filtering
+## Fourier low-pass filtering
 
 `fourier_lowpass_maps.py` writes filtered copies of selected open maps without changing the originals. Arguments are map IDs, cutoff resolution in Å, filter type, and optional Butterworth order:
 
