@@ -50,3 +50,28 @@ Its command text records camera and clipping-plane settings and includes a shell
 ```bash
 bash encode_paired_colored_morph_frames.sh
 ```
+
+## PDB arrows and density profiles
+
+`pdbarrows_density_plots.py` registers density-profile plotting and map-filtered displacement-arrow commands in ChimeraX 1.12. It samples map density within a 2 Å tube around backbone Cα and carbonyl C atoms, calculates a centered 10-residue moving average, and normalizes each profile by its own maximum. `pdbarrows_map` draws arrows only for residues whose normalized profiles pass both the before and after thresholds. The companion `pdbarrows_chimerax.py` is required in the same directory; the density script loads it when run.
+
+Load the commands in ChimeraX:
+
+```text
+runscript /path/to/pdbarrows_density_plots.py
+```
+
+Plot the normalized before/after density profiles:
+
+```text
+pdbarrows_density_plot #before/A #after/A #before_map #after_map output density_profile.png
+```
+
+Create displacement arrows where both map profiles meet their thresholds:
+
+```text
+pdbarrows_map #9/A #10/A #5 #8 0.40 0.40 output combined-c2-c3_0-40_pdbarrows_map_test_moved.bild scale 5
+pdbarrows_map #9/A #10/A #5 #8 0.50 0.50 every 3 output every3-combined-c2-c3_0-50_pdbarrows_map_test_moved.bild scale 10
+```
+
+The two threshold values correspond to the before and after maps. `every N` combines each non-overlapping block of N consecutive qualifying residues into one arrow showing the mean displacement. `scale` multiplies arrow displacement; `large` scales arrow shaft and head radii.
